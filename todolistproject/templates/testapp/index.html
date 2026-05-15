@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Wide To-Do Dashboard v8</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --success-gradient: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            --danger-gradient: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            --completed-gradient: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --shadow-light: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 30px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px; /* MUCH WIDER */
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .main-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            box-shadow: var(--shadow-light);
+            overflow: hidden;
+        }
+
+        .header-section {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 30px 50px;
+            text-align: center;
+            border-radius: 28px 28px 0 0;
+            position: relative;
+        }
+
+        .header-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: 28px 28px 0 0;
+        }
+
+        .title {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            min-width: 120px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e293b;
+            display: block;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 25px;
+            padding: 40px 50px;
+            background: rgba(255, 255, 255, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .task-input {
+            flex: 1;
+            padding: 22px 35px;
+            border: 2px solid transparent;
+            border-radius: 50px;
+            font-size: 1.125rem;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            outline: none;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        .task-input:focus {
+            border-color: rgba(102, 126, 234, 0.3);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .add-btn {
+            padding: 22px 45px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.320, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(102, 126, 234, 0.5);
+        }
+
+        .tasks-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px 50px 50px;
+            height: 420px; /* REDUCED HEIGHT */
+        }
+
+        .tasks-column {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            height: 100%;
+        }
+
+        .tasks-column.left {
+            border: 3px solid transparent;
+            background-image: linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6)), var(--success-gradient);
+            background-origin: border-box;
+            background-clip: content-box, border-box;
+        }
+
+        .tasks-column.right {
+            border: 3px solid transparent;
+            background-image: linear-gradient(rgba(255,255,255,0.6), rgba(255,255,255,0.6)), var(--completed-gradient);
+            background-origin: border-box;
+            background-clip: content-box, border-box;
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            padding-bottom: 15px;
+            position: relative;
+        }
+
+        .column-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 70px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .tasks-list {
+            list-style: none;
+            height: 320px; /* COMPACT */
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 25px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .task-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .task-item.completed {
+            opacity: 0.8;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.15));
+        }
+
+        .task-item.completed::before {
+            content: '✓';
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            background: var(--completed-gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .task-content {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-left: 15px;
+            color: #1e293b;
+        }
+
+        .task-content.completed {
+            text-decoration: line-through;
+            color: #6b7280;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            min-width: 80px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .action-delete {
+            background: var(--danger-gradient);
+            color: white;
+        }
+
+        .action-complete {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        .tasks-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .tasks-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+
+        .tasks-list::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: 10px;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .container {
+                max-width: 1200px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .tasks-section {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                height: 500px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .input-section,
+            .header-section {
+                padding-left: 25px;
+                padding-right: 25px;
+            }
+
+            .tasks-section {
+                padding: 30px 25px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-card">
+            <!-- Header with Stats -->
+            <div class="header-section">
+                <h1 class="title">TO-DO LIST </h1>📝
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-number" id="active-count">0</span>
+                        <span class="stat-label">Active</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="completed-count">0</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <form action="" method="post">
+                {% csrf_token %}
+                <div class="input-section">
+                    <input type="text" name="title" class="task-input" placeholder="🎯 Enter your task..." required>
+                    <button type="submit" class="add-btn">+ Add Task</button>
+                </div>
+            </form>
+
+            <!-- Tasks Grid - LOWER HEIGHT -->
+            <div class="tasks-section">
+                <!-- Active Tasks -->
+                <div class="tasks-column left">
+                    <div class="column-header">
+                        📋 Active Tasks
+                    </div>
+                    <ul class="tasks-list" id="active-tasks">
+                        {% for task in tasks %}
+                            {% if not task.completed %}
+                            <li class="task-item">
+                                <div>
+                                    <span class="task-content">{{ task.title }}</span>
+                                </div>
+                                <div class="task-actions">
+                                    <a href="/delete/{{ task.id }}/" class="action-btn action-delete">Delete</a>
+                                    <a href="/complete/{{ task.id }}/" class="action-btn action-complete">Complete</a>
+                                </div>
+                            </li>
+                            {% endif %}
+                        {% empty %}
+                            <li class="empty-state">
+                                <div class="empty-icon">✨</div>
+                                No active tasks yet!
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Completed Tasks -->
+                <div class="tasks-column right">
+                    <div class="column-header">
+                        ✅ Completed
+                    </div>
+                    <ul class="tasks-list" id="completed-tasks">
+                        {% for task in tasks %}
+                            {% if task.completed %}
+                            <li class="task-item completed">
+                                <span class="task-content">{{ task.title }}</span>
+                                <div class="task-actions">
+                                    <a href="/delete/{{ task.id }}/" class="action-btn action-delete">Delete</a>
+                                </div>
+                            </li>
+                            {% endif %}
+                        {% empty %}
+                            <li class="empty-state">
+                                <div class="empty-icon">🎉</div>
+                                Complete tasks appear here!
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-update counters
+        function updateCounters() {
+            const active = document.querySelectorAll('#active-tasks .task-item:not(.completed)').length;
+            const completed = document.querySelectorAll('#completed-tasks .task-item.completed').length;
+            document.getElementById('active-count').textContent = active;
+            document.getElementById('completed-count').textContent = completed;
+        }
+
+        document.addEventListener('DOMContentLoaded', updateCounters);
+    </script>
+</body>
+</html>
